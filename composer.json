@@ -1,0 +1,19 @@
+{
+    "name": "costamateus/laravel-mautic-dashboard",
+    "description": "Optional monitoring dashboard for Laravel Mautic API",
+    "type": "library",
+    "require": {
+        "php": "^8.2",
+        "laravel/framework": "^12.0 || ^13.0"
+    },
+    "autoload": {
+        "psr-4": {"CostaMateus\\MauticDashboard\\": "src/"}
+    },
+    "extra": {
+        "laravel": {
+            "providers": ["CostaMateus\\MauticDashboard\\DashboardServiceProvider"]
+        }
+    },
+    "require-dev": {"orchestra/testbench": "^10.0 || ^11.0"},
+    "scripts": {"test": "phpunit tests"}
+}
