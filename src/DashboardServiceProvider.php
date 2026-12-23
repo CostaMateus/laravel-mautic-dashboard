@@ -14,16 +14,25 @@ final class DashboardServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        if (! $this->app->environment('local') || config('mautic-dashboard.enabled') !== true) {
-            return;
-        }
+        $this->publishes([
+            __DIR__.'/../config/mautic-dashboard.php' => config_path('mautic-dashboard.php'),
+        ], 'mautic-dashboard-config');
 
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'mautic-dashboard');
 
-        if (! $this->app->routesAreCached()) {
-            Route::view('/mautic-dashboard', 'mautic-dashboard::demo')
-                ->middleware([ 'web', 'auth', 'can:viewMauticDashboard' ])
-                ->name('mautic-dashboard.demo');
+        if ($this->app->routesAreCached() || ! DashboardConfiguration::available($this->app)) {
+            return;
         }
+
+        $router = Route::middleware(DashboardConfiguration::middleware());
+
+        if (config('mautic-dashboard.domain') !== null) {
+            $router->domain(config('mautic-dashboard.domain'));
+        }
+
+        $router->group(static function (): void {
+            Route::get(DashboardConfiguration::path(), DashboardController::class)
+                ->name(config('mautic-dashboard.mode') === 'demo' ? 'mautic-dashboard.demo' : 'mautic-dashboard.live');
+        });
     }
 }
