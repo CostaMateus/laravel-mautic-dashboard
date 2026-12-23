@@ -17,7 +17,7 @@ A local preview of a monitoring dashboard for [Laravel Mautic API](https://githu
 
 ## Try it in a local Laravel app
 
-The package targets Laravel 12 and 13. Use PHP 8.2 or later for Laravel 12 and PHP 8.3 or later for Laravel 13. Compatibility testing is pending.
+The package targets Laravel 12 and 13. Use PHP 8.2 or later for Laravel 12 and PHP 8.3 or later for Laravel 13. The compatibility workflow covers PHP 8.2–8.5 on supported Laravel versions and treats PHP 8.6 as experimental.
 
 Clone this repository alongside your Laravel app. From the application root, run:
 
@@ -43,9 +43,13 @@ From the package root, run:
 ```sh
 composer install
 composer test
+composer format:check
+composer audit
 ```
 
-The initial Testbench suite checks the default route configuration, middleware registration and demo view. Live telemetry and end-to-end authorization tests are still pending.
+Use `composer format:preview` to inspect proposed array formatting changes and `composer format` to apply BracketSmith formatting.
+
+The Testbench suite covers default configuration, local-only registration, unauthenticated and unauthorized access, and successful rendering for an authorized user. Live telemetry remains out of scope for this preview.
 
 ## Assets
 
