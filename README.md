@@ -42,6 +42,7 @@ From the package root, run:
 
 ```sh
 composer install
+composer validate --strict
 composer test
 composer format:check
 composer audit
@@ -54,3 +55,7 @@ The Testbench suite covers default configuration, local-only registration, unaut
 ## Assets
 
 The demo embeds Inter. The font copyright notice and SIL Open Font License are included in the view.
+
+## License
+
+This package is licensed under the [MIT License](LICENSE). The embedded Inter font remains subject to its own license.

@@ -2,6 +2,7 @@
     "name": "costamateus/laravel-mautic-dashboard",
     "description": "Optional monitoring dashboard for Laravel Mautic API",
     "type": "library",
+    "license": "MIT",
     "require": {
         "php": "^8.2",
         "laravel/framework": "^12.0 || ^13.0"
