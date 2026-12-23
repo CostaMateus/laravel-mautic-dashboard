@@ -13,6 +13,12 @@ final class DashboardTest extends TestCase
         return [ DashboardServiceProvider::class ];
     }
 
+    protected function defineEnvironment($app): void
+    {
+        $app[ 'config' ]->set('app.key', 'base64:'.base64_encode(random_bytes(32)));
+        $app[ 'config' ]->set('session.driver', 'array');
+    }
+
     private function bootDemo(string $environment = 'local', bool $enabled = true): void
     {
         $this->app[ 'env' ] = $environment;
