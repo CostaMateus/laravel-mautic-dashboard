@@ -22,7 +22,7 @@ final class DashboardServiceProvider extends ServiceProvider
 
         if (! $this->app->routesAreCached()) {
             Route::view('/mautic-dashboard', 'mautic-dashboard::demo')
-                ->middleware(['web', 'auth', 'can:viewMauticDashboard'])
+                ->middleware([ 'web', 'auth', 'can:viewMauticDashboard' ])
                 ->name('mautic-dashboard.demo');
         }
     }
