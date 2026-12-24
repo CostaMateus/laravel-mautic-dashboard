@@ -11,6 +11,7 @@ final class DashboardServiceProvider extends ServiceProvider
     {
         $this->mergeConfigFrom(__DIR__.'/../config/mautic-dashboard.php', 'mautic-dashboard');
         $this->app->singleton(Integration\MauticApiAdapter::class);
+        $this->app->singletonIf(Integration\Contracts\ObservationReceiverInterface::class, Integration\NullObservationReceiver::class);
     }
 
     public function boot(): void
@@ -18,6 +19,8 @@ final class DashboardServiceProvider extends ServiceProvider
         $this->publishes([
             __DIR__.'/../config/mautic-dashboard.php' => config_path('mautic-dashboard.php'),
         ], 'mautic-dashboard-config');
+
+        $this->app->make(Integration\MauticApiAdapter::class)->registerObserver();
 
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'mautic-dashboard');
 
