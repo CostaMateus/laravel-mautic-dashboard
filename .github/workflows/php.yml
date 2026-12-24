@@ -63,3 +63,45 @@ jobs:
       - run: composer install --prefer-dist --no-progress --no-interaction --no-plugins
       - name: Check PHP array formatting
         run: composer format:check
+
+  integration:
+    runs-on: ubuntu-latest
+    continue-on-error: ${{ matrix.experimental }}
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+        laravel: ['^12.0', '^13.0']
+        experimental: [false]
+        exclude:
+          - php: '8.2'
+            laravel: '^13.0'
+        include:
+          - php: '8.6'
+            laravel: '^12.0'
+            experimental: true
+          - php: '8.6'
+            laravel: '^13.0'
+            experimental: true
+    name: Integration PHP ${{ matrix.php }} / Laravel ${{ matrix.laravel }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: CostaMateus/laravel-mautic-api
+          ref: 4d293597a20f9c3edbcced8ad698ebbd6361147c
+          path: .stage3-api
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, mbstring, pdo_sqlite
+          coverage: none
+          tools: composer:v2
+      - run: composer validate --strict
+      - run: composer config repositories.stage3 path .stage3-api
+      - run: composer require "laravel/framework:${{ matrix.laravel }}" "costamateus/laravel-mautic-api:@dev" --no-update --no-interaction
+      - run: composer update --prefer-dist --no-progress --no-interaction --no-plugins
+      - run: composer test
+        env:
+          MAUTIC_INTEGRATION_REQUIRED: '1'
+      - run: composer audit
