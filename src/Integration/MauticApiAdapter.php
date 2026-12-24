@@ -3,6 +3,7 @@
 namespace CostaMateus\MauticDashboard\Integration;
 
 use CostaMateus\Mautic\Observability\Contracts\ConnectionCatalogInterface;
+use CostaMateus\Mautic\Observability\Data\ConnectionDescriptor;
 use CostaMateus\Mautic\Observability\Contracts\ObservationObserverInterface;
 use CostaMateus\Mautic\Observability\Events\{OperationCompleted, TransportAttemptCompleted, AuthenticationCompleted};
 use CostaMateus\Mautic\Observability\ObserverDispatcher;
@@ -34,7 +35,8 @@ final class MauticApiAdapter
         }
 
         try {
-            return $this->app->make(ConnectionCatalogInterface::class)->connections();
+            $connections = $this->app->make(ConnectionCatalogInterface::class)->connections();
+            return array_values(array_filter($connections, static fn ($descriptor) => $descriptor instanceof ConnectionDescriptor));
         } catch (\Throwable) {
             return [];
         }
@@ -43,24 +45,41 @@ final class MauticApiAdapter
     /** @internal */
     public function registerObserver(): void
     {
-        if ($this->available()) {
-            $this->app->make(ObserverDispatcher::class)->register(MauticObservationObserver::class);
+        try {
+            if ($this->available()) {
+                $this->app->make(ObserverDispatcher::class)->register(MauticObservationObserver::class);
+            }
+        } catch (\Throwable) {
+            // Optional integration must not interrupt dashboard boot.
         }
     }
 
     private function compatible(): bool
     {
-        if (!interface_exists(ConnectionCatalogInterface::class)
+        try {
+            if (!interface_exists(ConnectionCatalogInterface::class)
             || !interface_exists(ObservationObserverInterface::class)
             || !class_exists(ObserverDispatcher::class)
             || !class_exists(OperationCompleted::class)
             || !class_exists(TransportAttemptCompleted::class)
             || !class_exists(AuthenticationCompleted::class)
-            || !method_exists(ObserverDispatcher::class, 'register')) {
-            return false;
-        }
+                || !class_exists(ConnectionDescriptor::class)
+                || !enum_exists(\CostaMateus\Mautic\Observability\Enums\Source::class)
+                || !method_exists(ObserverDispatcher::class, 'register')) {
+                return false;
+            }
 
-        try {
+            $register = new \ReflectionMethod(ObserverDispatcher::class, 'register');
+            $registrationParameters = $register->getParameters();
+            if (!$register->isPublic() || $register->isStatic()
+                || count($registrationParameters) !== 1
+                || (string) $registrationParameters[ 0 ]->getType() !== 'string'
+                || $registrationParameters[ 0 ]->isPassedByReference()
+                || $registrationParameters[ 0 ]->isVariadic()
+                || (string) $register->getReturnType() !== 'void') {
+                return false;
+            }
+
             $method = new \ReflectionMethod(ObservationObserverInterface::class, 'observe');
             $parameters = $method->getParameters();
             if (count($parameters) !== 1 || $method->isStatic()
