@@ -11,4 +11,9 @@ return [
     'path' => env('MAUTIC_DASHBOARD_PATH', 'mautic-dashboard'),
     'guard' => env('MAUTIC_DASHBOARD_GUARD'),
     'middleware' => [],
+
+    // Optional integration is available only in live mode.
+    'integration' => [
+        'enabled' => false,
+    ],
 ];

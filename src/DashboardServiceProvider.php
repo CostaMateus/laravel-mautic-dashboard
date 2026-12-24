@@ -10,6 +10,7 @@ final class DashboardServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->mergeConfigFrom(__DIR__.'/../config/mautic-dashboard.php', 'mautic-dashboard');
+        $this->app->singleton(Integration\MauticApiAdapter::class);
     }
 
     public function boot(): void
