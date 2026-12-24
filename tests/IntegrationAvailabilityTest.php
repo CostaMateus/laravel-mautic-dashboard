@@ -31,4 +31,10 @@ final class IntegrationAvailabilityTest extends TestCase
         $this->assertFalse($adapter->available());
         $this->assertSame([], $adapter->connections());
     }
+
+    public function test_default_receiver_is_available_without_api(): void
+    {
+        $receiver = $this->app->make(\CostaMateus\MauticDashboard\Integration\Contracts\ObservationReceiverInterface::class);
+        $this->assertInstanceOf(\CostaMateus\MauticDashboard\Integration\NullObservationReceiver::class, $receiver);
+    }
 }
