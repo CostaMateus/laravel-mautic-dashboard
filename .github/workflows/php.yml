@@ -89,7 +89,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: CostaMateus/laravel-mautic-api
-          ref: 4cfdbbffe28f8cf585aaa1db054f92ff87d0ee1f
+          ref: 7a4a98f5b0bb2569567ffbbcaf461b8539c303b0
           path: .stage3-api
       - uses: shivammathur/setup-php@v2
         with:
