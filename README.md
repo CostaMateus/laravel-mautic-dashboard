@@ -115,3 +115,32 @@ The demo embeds Inter. The font copyright notice and SIL Open Font License are i
 ## License
 
 This package is licensed under the [MIT License](LICENSE). The embedded Inter font remains subject to its own license.
+
+## Optional Mautic API integration
+
+The dashboard remains independent of the API in demo mode; installing the API is optional. For live integration, install a compatible API revision providing the version 1 observation contracts, enable API observability with explicitly approved connection aliases, and configure the dashboard:
+
+```php
+// config/mautic-dashboard.php
+'enabled' => true,
+'environments' => ['production'],
+'mode' => 'live',
+'integration' => [
+    'enabled' => true,
+],
+```
+
+Existing dashboard authentication, authorization, routing and environment restrictions still apply. The adapter discovers configured connections through the API's public safe catalog only. A configured connection does not imply connectivity or authorization. Missing or incompatible API contracts disable integration without substituting demo data.
+
+Implement `CostaMateus\MauticDashboard\Integration\Contracts\ObservationReceiverInterface` and bind it in your Laravel application container to consume real, version 1 events immediately:
+
+```php
+$app->singleton(
+    \CostaMateus\MauticDashboard\Integration\Contracts\ObservationReceiverInterface::class,
+    MyObservationReceiver::class,
+);
+```
+
+The default receiver discards events. Demo mode, disabled integration, and simulated API events do not reach live receivers. Consumers receive the API's sanitized, immutable DTOs, never raw credentials, endpoints, request bodies or exception details. Delivery is synchronous and best-effort; consumers must be fast and non-blocking.
+
+This stage does not persist events, aggregate metrics, display historical telemetry, check connectivity, renew tokens on a schedule, or perform administrative operations. No permanent development dependency is added to Composer. Integration CI installs a specifically pinned API commit in its temporary workspace, in addition to the standalone dashboard matrix.
